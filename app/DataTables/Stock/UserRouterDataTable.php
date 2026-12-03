@@ -24,6 +24,10 @@ class UserRouterDataTable
                 $user = Auth::user();
                 $buttons = '';
 
+                if ($user->can('kirim stock router') && (int) $row->user_id === (int) $user->id && (int) $row->total > 0) {
+                    $buttons .= '<a href="javascript:void(0)" onclick="openTransferModal(' . (int) $row->router_id . ')" class="btn btn-outline-info me-1">Kirim Stock</a>';
+                }
+
                 if ($user->can('tambah stock')) {
                     $buttons .= '<a href="javascript:void(0)" onclick="addStock(' . $editId . ')" class="btn btn-outline-primary me-1">Tambah Stock</a>';
                 }

@@ -30,6 +30,8 @@ Route::prefix('barang')->group(function () {
     // stock
     Route::prefix('stock-router')->group(function () {
         Route::get('/', [UserRouterController::class, 'index'])->name('user.router.index');
+        Route::get('/my-stock', [UserRouterController::class, 'myStock'])->name('user.router.myStock');
+        Route::post('/transfer', [UserRouterController::class, 'transfer'])->name('user.router.transfer');
         Route::post('/store', [UserRouterController::class, 'store'])->name('user.router.store');
         Route::post('/get-role', [UserRouterController::class, 'selectRole'])->name('user.router.selectRole');
         Route::get('/{id}/show', [UserRouterController::class, 'show'])->name('user.router.show');

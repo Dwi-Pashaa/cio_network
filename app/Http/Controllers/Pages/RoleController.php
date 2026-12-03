@@ -162,6 +162,7 @@ class RoleController extends Controller
 
         $groups = [
             'Barang Operasional'  => ['barang operasional', 'tipe barang operasional', 'transfer barang'],
+            'Stock'               => ['stock', 'barang'],
             'User'                => [
                 'user',
                 'edit username',
@@ -192,7 +193,6 @@ class RoleController extends Controller
             'MAC Address'         => ['mac address', 'mac_address'],
             'Patch Core'          => ['patch core', 'patch_core'],
             'PLC'                 => ['plc'],
-            'Stock'               => ['stock', 'barang'],
             'Paket'               => ['paket', 'tipe paket'],
             'Pembayaran'          => ['pembayaran', 'tipe pembayaran'],
             'Kabupaten'           => ['kabupaten'],

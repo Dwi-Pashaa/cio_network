@@ -62,16 +62,29 @@
                 </div>
             </div>
 
-            @can('buat barang')
-            <button id="addBtn" class="btn-add" data-bs-toggle="modal" data-bs-target="#modal-simple">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-                     fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="12" y1="5" x2="12" y2="19"/>
-                    <line x1="5" y1="12" x2="19" y2="12"/>
-                </svg>
-                Alokasi Router Baru
-            </button>
-            @endcan
+            <div style="display:flex; align-items:center; gap:.5rem; flex-wrap:wrap;">
+                @can('kirim stock router')
+                <button id="transferBtn" type="button" class="btn-add" style="background: linear-gradient(135deg, #0ea5e9, #0284c7);" onclick="openTransferModal()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="22" y1="2" x2="11" y2="13"/>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                    </svg>
+                    Kirim Stock
+                </button>
+                @endcan
+
+                @can('buat barang')
+                <button id="addBtn" class="btn-add" data-bs-toggle="modal" data-bs-target="#modal-simple">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"/>
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                    Alokasi Router Baru
+                </button>
+                @endcan
+            </div>
         </div>
 
         {{-- TOOLBAR --}}
@@ -222,6 +235,64 @@
         </div>
     </div>
 </div>
+
+@can('kirim stock router')
+<!-- Modal Kirim Stock Router Antar User -->
+<div class="modal fade" id="modal-transfer-stock" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Kirim Stock Router ke User Lain</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="transfer-empty-alert" class="alert alert-warning d-none" style="font-size: 0.85rem; border-radius: 8px;">
+                    Anda belum memiliki saldo stock router yang tersedia untuk dikirim.
+                </div>
+
+                <div class="form-group mb-3">
+                    <label class="form-label" style="font-weight: 600; font-size: 0.85rem; color: #475569; margin-bottom: 0.4rem;">ROUTER MILIK ANDA <span class="text-danger">*</span></label>
+                    <select id="transfer_router_id" class="form-select select2-transfer" data-placeholder="-- Pilih Router Anda --">
+                        <option value=""></option>
+                    </select>
+                    <div id="transfer_available_info" class="form-text text-primary fw-semibold mt-1 d-none"></div>
+                    <span class="invalid-feedback error_transfer_router_id" style="font-size: .8rem; font-weight: 500;"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label class="form-label" style="font-weight: 600; font-size: 0.85rem; color: #475569; margin-bottom: 0.4rem;">USER PENERIMA <span class="text-danger">*</span></label>
+                    <select id="transfer_penerima_id" class="form-select select2-transfer" data-placeholder="-- Pilih User Penerima --">
+                        <option value=""></option>
+                        @foreach($transferUsers as $u)
+                            <option value="{{ $u->id }}">{{ $u->name }}</option>
+                        @endforeach
+                    </select>
+                    <span class="invalid-feedback error_transfer_penerima_id" style="font-size: .8rem; font-weight: 500;"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label class="form-label" style="font-weight: 600; font-size: 0.85rem; color: #475569; margin-bottom: 0.4rem;">JUMLAH UNIT <span class="text-danger">*</span></label>
+                    <input type="number" id="transfer_jumlah" class="form-control" min="1" placeholder="Masukkan jumlah unit yang akan dikirim">
+                    <span class="invalid-feedback error_transfer_jumlah" style="font-size: .8rem; font-weight: 500;"></span>
+                </div>
+
+                <div class="form-group mb-0">
+                    <label class="form-label" style="font-weight: 600; font-size: 0.85rem; color: #475569; margin-bottom: 0.4rem;">CATATAN (OPSIONAL)</label>
+                    <textarea id="transfer_catatan" class="form-control" rows="2" placeholder="Keterangan pengiriman stock (opsional)"></textarea>
+                    <span class="invalid-feedback error_transfer_catatan" style="font-size: .8rem; font-weight: 500;"></span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" style="border-radius: 8px; font-weight: 600;" data-bs-dismiss="modal">Batal</button>
+                <button class="btn btn-primary" style="background: #0ea5e9; border: none; border-radius: 8px; font-weight: 600;" id="submitTransferBtn">
+                    <span class="btn-text" id="btn-text-transfer">Kirim Stock</span>
+                    <span class="spinner-border spinner-border-sm d-none" id="btnLoadingTransfer"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+@endcan
 @endpush
 
 @push('js')
@@ -444,6 +515,26 @@
         $("#storeAddStock").on('click', function() {
             handleAddStock();
         });
+
+        // Transfer stock button
+        $("#submitTransferBtn").on('click', function() {
+            handleTransferStock();
+        });
+
+        // Update available stock hint when router changes in transfer modal
+        $("#transfer_router_id").on('change', function() {
+            const selected = $(this).find(':selected');
+            const max = parseInt(selected.data('max'), 10);
+            if (!isNaN(max) && max > 0) {
+                $("#transfer_jumlah").attr('max', max);
+                $("#transfer_available_info")
+                    .text(`Sisa stock tersedia: ${max} Unit (akan otomatis berkurang saat dikirim)`)
+                    .removeClass('d-none');
+            } else {
+                $("#transfer_jumlah").removeAttr('max');
+                $("#transfer_available_info").text('').addClass('d-none');
+            }
+        });
     }
 
     function resetModal() {
@@ -493,9 +584,11 @@
         .done(function(response) {
             if (response.errors) {
                 showValidationErrors(response.errors);
+            } else if ((response.code && response.code !== 200) || response.status === 'error') {
+                showErrorMessage(response.message || "Gagal menyimpan alokasi router.");
             } else {
                 $("#modal-simple").modal('hide');
-                showSuccessMessage("Alokasi router berhasil disimpan.");
+                showSuccessMessage(response.message || "Alokasi router berhasil disimpan.");
                 table.ajax.reload();
             }
         })
@@ -570,9 +663,12 @@
                 if (response.errors) {
                     showValidationErrors(response.errors);
                     resetAddStockButton();
+                } else if ((response.code && response.code !== 200) || response.status === 'error') {
+                    showErrorMessage(response.message || "Gagal menambahkan stock.");
+                    resetAddStockButton();
                 } else {
                     $("#modal-add-stock").modal('hide');
-                    showSuccessMessage("Penambahan stock berhasil.");
+                    showSuccessMessage(response.message || "Penambahan stock berhasil.");
                     resetAddStockButton();
                     table.ajax.reload();
                 }
@@ -587,6 +683,101 @@
             $("#btn-text-add-stock").removeClass('d-none');
             $("#btnLoadingAddStock").addClass('d-none');
         }
+    }
+
+    // Open Transfer Stock Modal
+    function openTransferModal(preselectedRouterId = null) {
+        clearValidationErrors();
+        $("#transfer_penerima_id").val('').trigger('change');
+        $("#transfer_jumlah").val('').removeAttr('max');
+        $("#transfer_catatan").val('');
+        $("#transfer_available_info").text('').addClass('d-none');
+        $("#transfer-empty-alert").addClass('d-none');
+
+        const routerSelect = $("#transfer_router_id");
+        routerSelect.empty().append('<option value=""></option>');
+
+        $.get("{{ route('user.router.myStock') }}")
+            .done(function(response) {
+                const stocks = response.data || [];
+
+                if (stocks.length === 0) {
+                    $("#transfer-empty-alert").removeClass('d-none');
+                    $("#submitTransferBtn").prop('disabled', true);
+                } else {
+                    $("#submitTransferBtn").prop('disabled', false);
+                    stocks.forEach(function(item) {
+                        const label = (item.router_code ? `${item.router_code} - ` : '') + `${item.router_name} (Tersedia: ${item.total} Unit)`;
+                        routerSelect.append(`<option value="${item.router_id}" data-max="${item.total}">${label}</option>`);
+                    });
+                }
+
+                $("#modal-transfer-stock").modal('show');
+
+                $('#transfer_router_id, #transfer_penerima_id').select2({
+                    theme: 'bootstrap-5',
+                    dropdownParent: $('#modal-transfer-stock'),
+                    width: '100%',
+                    placeholder: function() {
+                        return $(this).data('placeholder');
+                    },
+                    allowClear: true
+                });
+
+                if (preselectedRouterId) {
+                    routerSelect.val(String(preselectedRouterId)).trigger('change');
+                }
+            })
+            .fail(function(xhr) {
+                const msg = xhr.responseJSON?.message || "Gagal memuat data stock router Anda.";
+                showErrorMessage(msg);
+            });
+    }
+
+    // Handle Transfer Stock
+    function handleTransferStock() {
+        const btn = $("#submitTransferBtn");
+        if (btn.prop('disabled')) return;
+
+        clearValidationErrors();
+
+        const data = {
+            router_id: $("#transfer_router_id").val(),
+            penerima_id: $("#transfer_penerima_id").val(),
+            jumlah: $("#transfer_jumlah").val(),
+            catatan: $("#transfer_catatan").val(),
+            _token: $('meta[name="csrf-token"]').attr('content')
+        };
+
+        btn.prop('disabled', true);
+        $("#btn-text-transfer").addClass('d-none');
+        $("#btnLoadingTransfer").removeClass('d-none');
+
+        $.post("{{ route('user.router.transfer') }}", data)
+            .done(function(response) {
+                if (response.errors) {
+                    const mapped = {};
+                    Object.keys(response.errors).forEach(function(field) {
+                        mapped['transfer_' + field] = response.errors[field];
+                    });
+                    showValidationErrors(mapped);
+                } else if ((response.code && response.code !== 200) || response.status === 'error') {
+                    showErrorMessage(response.message || "Gagal mengirim stock router.");
+                } else {
+                    $("#modal-transfer-stock").modal('hide');
+                    showSuccessMessage(response.message || "Stock router berhasil dikirim.");
+                    table.ajax.reload();
+                }
+            })
+            .fail(function(xhr) {
+                const msg = xhr.responseJSON?.message || "Terjadi kesalahan sistem saat mengirim stock.";
+                showErrorMessage(msg);
+            })
+            .always(function() {
+                btn.prop('disabled', false);
+                $("#btn-text-transfer").removeClass('d-none');
+                $("#btnLoadingTransfer").addClass('d-none');
+            });
     }
 
     function deleteStock(id) {
@@ -625,7 +816,7 @@
         Object.keys(errors).forEach(function(field) {
             const el = $("#" + field);
             el.addClass('is-invalid');
-            if (el.hasClass('select2-modal') || el.hasClass('select2-filter')) {
+            if (el.hasClass('select2-modal') || el.hasClass('select2-filter') || el.hasClass('select2-transfer')) {
                 el.next('.select2-container').addClass('is-invalid');
             }
             $(".error_" + field).text(errors[field]);
